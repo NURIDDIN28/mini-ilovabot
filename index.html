@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KinoNova Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070811;
+      --panel: rgba(18, 21, 36, .72);
+      --panel-strong: rgba(25, 29, 50, .92);
+      --text: #f7f8ff;
+      --muted: #a7aec7;
+      --line: rgba(255, 255, 255, .11);
+      --blue: #37d5ff;
+      --pink: #ff3d9a;
+      --gold: #ffd166;
+      --green: #45f5a6;
+      --shadow: 0 22px 60px rgba(0, 0, 0, .45);
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(55, 213, 255, .18), transparent 28rem),
+        radial-gradient(circle at 80% 4%, rgba(255, 61, 154, .17), transparent 24rem),
+        linear-gradient(180deg, #070811 0%, #10111e 48%, #070811 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 100% 4px;
+      opacity: .32;
+      z-index: 0;
+    }
+
+    button, input { font: inherit; }
+    button {
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 18px 96px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 0;
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--blue), var(--pink));
+      box-shadow: 0 12px 38px rgba(55, 213, 255, .22);
+      font-weight: 900;
+      color: #060713;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .search {
+      position: relative;
+      min-width: 140px;
+    }
+
+    .search input {
+      width: 100%;
+      border: 1px solid var(--line);
+      outline: 0;
+      border-radius: 999px;
+      padding: 13px 46px 13px 18px;
+      color: var(--text);
+      background: rgba(12, 14, 25, .72);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+
+    .search span {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      padding: 11px 15px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      min-height: 510px;
+      display: grid;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      background: #0b0d17;
+      box-shadow: var(--shadow);
+      margin-top: 12px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: var(--hero-image);
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.03);
+      filter: saturate(1.12);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(7,8,17,.96) 0%, rgba(7,8,17,.67) 38%, rgba(7,8,17,.18) 100%),
+        linear-gradient(0deg, rgba(7,8,17,.95) 0%, rgba(7,8,17,.18) 58%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: min(680px, 100%);
+      padding: 34px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .hero h2 {
+      margin: 12px 0 12px;
+      font-size: clamp(38px, 7vw, 76px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      color: #dbe1ff;
+      font-size: 14px;
+      margin: 14px 0;
+    }
+
+    .tag {
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .hero p {
+      color: #c7cde2;
+      line-height: 1.58;
+      margin: 0 0 24px;
+      max-width: 610px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .primary, .secondary, .icon-btn {
+      min-height: 44px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .primary {
+      color: #04050b;
+      font-weight: 900;
+      padding: 0 22px;
+      background: linear-gradient(135deg, var(--blue), #8b7dff 54%, var(--pink));
+      box-shadow: 0 16px 36px rgba(55, 213, 255, .25);
+    }
+
+    .secondary {
+      padding: 0 18px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid var(--line);
+    }
+
+    .primary:active, .secondary:active, .icon-btn:active, .movie-card:active {
+      transform: scale(.97);
+    }
+
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .section h3 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .section small { color: var(--muted); }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 0 10px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter {
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid var(--line);
+      color: #dce2fb;
+    }
+
+    .filter.active {
+      color: #050713;
+      background: var(--text);
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(170px, 210px);
+      gap: 16px;
+      overflow-x: auto;
+      padding: 2px 0 18px;
+      scroll-snap-type: x mandatory;
+      scrollbar-color: rgba(255,255,255,.25) transparent;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 16px;
+    }
+
+    .movie-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 284px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 18px 36px rgba(0,0,0,.28);
+      scroll-snap-align: start;
+      text-align: left;
+      transition: transform .22s ease, border-color .22s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(55, 213, 255, .55);
+    }
+
+    .poster {
+      height: 232px;
+      background-image: var(--poster);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(7,8,17,.92), rgba(7,8,17,0) 55%);
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.62);
+      border: 1px solid rgba(255,255,255,.16);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .card-info {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 3;
+    }
+
+    .card-info h4 {
+      margin: 0 0 7px;
+      font-size: 16px;
+      line-height: 1.14;
+    }
+
+    .card-info p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .progress-mini {
+      height: 4px;
+      background: rgba(255,255,255,.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+
+    .progress-mini i {
+      display: block;
+      height: 100%;
+      width: var(--p, 0%);
+      background: linear-gradient(90deg, var(--blue), var(--pink));
+    }
+
+    .empty {
+      display: none;
+      padding: 28px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 50;
+      width: min(520px, calc(100% - 24px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(12, 14, 25, .82);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+
+    .nav-btn {
+      min-height: 47px;
+      border-radius: 16px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .nav-btn b {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: rgba(255,255,255,.1);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(16px);
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      width: min(980px, 100%);
+      max-height: min(900px, 94vh);
+      overflow: auto;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: rgba(13, 16, 29, .96);
+      box-shadow: var(--shadow);
+      animation: pop .25s ease both;
+    }
+
+    @keyframes pop {
+      from { transform: translateY(16px) scale(.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .player-wrap {
+      background: #000;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 24px 24px 0 0;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.58);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 34px 16px 14px;
+      background: linear-gradient(0deg, rgba(0,0,0,.82), transparent);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.12);
+      font-size: 17px;
+    }
+
+    .range {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .volume {
+      width: 84px;
+      accent-color: var(--pink);
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+    }
+
+    .modal-body h3 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+
+    .modal-body p {
+      margin: 14px 0 0;
+      color: #c7cde2;
+      line-height: 1.6;
+    }
+
+    .side-actions {
+      display: flex;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      background: #070811;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+
+    .loader.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .spin {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.08);
+      border-top-color: var(--blue);
+      border-right-color: var(--pink);
+      animation: spin .9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 720px) {
+      .app { padding-left: 12px; padding-right: 12px; }
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+      .search {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+      .hero {
+        min-height: 470px;
+        border-radius: 22px;
+      }
+      .hero::after {
+        background:
+          linear-gradient(0deg, rgba(7,8,17,.98) 0%, rgba(7,8,17,.58) 56%, rgba(7,8,17,.16) 100%);
+      }
+      .hero-content { padding: 22px; }
+      .rail { grid-auto-columns: minmax(150px, 175px); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .movie-card { min-height: 246px; border-radius: 15px; }
+      .poster { height: 246px; }
+      .modal { padding: 0; align-items: stretch; }
+      .modal-card { max-height: 100vh; border-radius: 0; }
+      .player-wrap { border-radius: 0; }
+      .controls { grid-template-columns: auto 1fr auto; }
+      .volume { display: none; }
+      .modal-body { grid-template-columns: 1fr; padding: 18px; }
+      .section h3 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" id="loader"><div class="spin" aria-label="Loading"></div></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">K</div>
+        <div>
+          <h1 class="brand-title">KinoNova</h1>
+          <p class="brand-sub" id="userLine">Telegram Mini App</p>
+        </div>
+      </div>
+
+      <label class="search" aria-label="Kino qidirish">
+        <input id="searchInput" type="search" placeholder="Kino, janr yoki yil qidirish...">
+        <span>⌕</span>
+      </label>
+
+      <button class="pill" id="themeBtn">Theme</button>
+    </header>
+
+    <section class="hero" id="home">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-content">
+        <div class="eyebrow">Bugun trendda</div>
+        <h2 id="heroTitle">Aurora Drift</h2>
+        <div class="meta" id="heroMeta"></div>
+        <p id="heroText"></p>
+        <div class="actions">
+          <button class="primary" id="heroPlay">▶ Tomosha qilish</button>
+          <button class="secondary" id="heroInfo">Batafsil</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="trending">
+      <div class="section-head">
+        <div>
+          <h3>Trending kinolar</h3>
+          <small>Eng ko‘p tomosha qilinayotganlar</small>
+        </div>
+      </div>
+      <div class="rail" id="trendingRail"></div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="section-head">
+        <div>
+          <h3>Katalog</h3>
+          <small id="resultCount">0 ta kino</small>
+        </div>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="movieGrid"></div>
+      <div class="empty" id="emptyState">Hech narsa topilmadi. Boshqa nom yoki kategoriya sinab ko‘ring.</div>
+    </section>
+
+    <section class="section" id="continue">
+      <div class="section-head">
+        <div>
+          <h3>Davom ettirish</h3>
+          <small>Playback pozitsiyasi qurilmangizda saqlanadi</small>
+        </div>
+      </div>
+      <div class="rail" id="continueRail"></div>
+      <div class="empty" id="continueEmpty">Hali boshlangan kino yo‘q.</div>
+    </section>
+
+    <section class="section" id="favorites">
+      <div class="section-head">
+        <div>
+          <h3>Sevimlilar</h3>
+          <small>localStorage orqali saqlanadi</small>
+        </div>
+      </div>
+      <div class="grid" id="favoriteGrid"></div>
+      <div class="empty" id="favoriteEmpty">Sevimlilar ro‘yxati hozircha bo‘sh.</div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="nav-btn active" data-jump="#home"><b>⌂</b><span>Home</span></button>
+    <button class="nav-btn" data-jump="#catalog"><b>▦</b><span>Katalog</span></button>
+    <button class="nav-btn" data-jump="#continue"><b>◴</b><span>Davom</span></button>
+    <button class="nav-btn" data-jump="#favorites"><b>♡</b><span>Sevimli</span></button>
+  </nav>
+
+  <div class="modal" id="movieModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="player-wrap">
+        <button class="close" id="closeModal">×</button>
+        <video id="videoPlayer" playsinline preload="metadata"></video>
+        <div class="controls">
+          <button class="icon-btn" id="playPause">▶</button>
+          <input class="range" id="progress" type="range" min="0" max="1000" value="0">
+          <input class="volume" id="volume" type="range" min="0" max="1" step="0.01" value="0.8">
+          <button class="icon-btn" id="fullscreen">⛶</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div>
+          <h3 id="modalTitle"></h3>
+          <div class="meta" id="modalMeta"></div>
+          <p id="modalDesc"></p>
+        </div>
+        <div class="side-actions">
+          <button class="primary" id="modalPlay">▶ Play</button>
+          <button class="secondary" id="favBtn">♡ Saqlash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      document.documentElement.style.setProperty("--bg", tg.themeParams.bg_color || "#070811");
+    }
+
+    const movies = [
+      {
+        id: "aurora-drift",
+        title: "Aurora Drift",
+        year: 2026,
+        category: "Fantastika",
+        rating: 9.2,
+        duration: "2 soat 08 daq",
+        trending: true,
+        image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        desc: "Kosmik shaharda yashovchi yosh muhandis sirli signal ortidan galaktikaning eng chiroyli va xavfli yo‘liga chiqadi."
+      },
+      {
+        id: "night-code",
+        title: "Night Code",
+        year: 2025,
+        category: "Triller",
+        rating: 8.8,
+        duration: "1 soat 54 daq",
+        trending: true,
+        image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+        desc: "Tungi Toshkentda ishlovchi kiberxavfsizlik mutaxassisi bank tizimidagi yashirin algoritmni fosh qiladi."
+      },
+      {
+        id: "silk-road-runner",
+        title: "Silk Road Runner",
+        year: 2024,
+        category: "Action",
+        rating: 8.6,
+        duration: "2 soat 01 daq",
+        trending: true,
+        image: "https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+        desc: "Qadimiy xarita ortidan boshlangan quvish Samarqanddan Istanbulgacha bo‘lgan katta sarguzashtga aylanadi."
+      },
+      {
+        id: "blue-terminal",
+        title: "Blue Terminal",
+        year: 2026,
+        category: "Drama",
+        rating: 8.4,
+        duration: "1 soat 47 daq",
+        trending: false,
+        image: "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+        desc: "Aeroportda bir kechada uchrashgan ikki begona inson hayotidagi eng muhim qarorlarni qayta ko‘rib chiqadi."
+      },
+      {
+        id: "zero-signal",
+        title: "Zero Signal",
+        year: 2025,
+        category: "Fantastika",
+        rating: 8.9,
+        duration: "2 soat 15 daq",
+        trending: true,
+        image: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        desc: "Yer orbitasidagi stansiya aloqani yo‘qotgach, ekipaj vaqtning o‘zi buzilayotganini sezadi."
+      },
+      {
+        id: "mahalla-7",
+        title: "Mahalla 7",
+        year: 2024,
+        category: "Komediya",
+        rating: 8.1,
+        duration: "1 soat 35 daq",
+        trending: false,
+        image: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        desc: "Bir mahalladagi kichik tushunmovchilik katta to‘y, kutilmagan mehmonlar va kulgili rejalarga ulanib ketadi."
+      },
+      {
+        id: "last-courier",
+        title: "Last Courier",
+        year: 2023,
+        category: "Action",
+        rating: 8.3,
+        duration: "1 soat 51 daq",
+        trending: false,
+        image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        desc: "Oddiy kuryer noto‘g‘ri paketni olgach, shahardagi eng xavfli guruhlar orasida qolib ketadi."
+      },
+      {
+        id: "rain-over-bukhara",
+        title: "Rain Over Bukhara",
+        year: 2025,
+        category: "Romantika",
+        rating: 8.7,
+        duration: "1 soat 42 daq",
+        trending: true,
+        image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80",
+        poster: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80",
+        video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+        desc: "Eski shaharda uchrashgan ikki ijodkor yomg‘irli kunlar ichida o‘z yo‘lini, sevgisini va jasoratini topadi."
+      }
+    ];
+
+    const state = {
+      activeCategory: "Barchasi",
+      query: "",
+      selected: movies[0],
+      favorites: readJson("favorites", []),
+      positions: readJson("positions", {})
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const video = $("videoPlayer");
+
+    function readJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+      catch { return fallback; }
+    }
+
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function percent(movieId) {
+      const p = state.positions[movieId];
+      if (!p || !p.duration) return 0;
+      return Math.min(100, Math.round((p.time / p.duration) * 100));
+    }
+
+    function card(movie) {
+      const watched = percent(movie.id);
+      return `
+        <button class="movie-card" data-id="${movie.id}" style="--poster: url('${movie.poster}')">
+          <div class="poster">
+            <span class="badge">${movie.rating} ★</span>
+          </div>
+          <div class="card-info">
+            <h4>${movie.title}</h4>
+            <p>${movie.year} • ${movie.category} • ${movie.duration}</p>
+            <div class="progress-mini"><i style="--p:${watched}%"></i></div>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderHero(movie) {
+      state.selected = movie;
+      $("heroBg").style.setProperty("--hero-image", `url('${movie.image}')`);
+      $("heroTitle").textContent = movie.title;
+      $("heroText").textContent = movie.desc;
+      $("heroMeta").innerHTML = [
+        `${movie.rating} ★`,
+        movie.year,
+        movie.category,
+        movie.duration,
+        percent(movie.id) ? `${percent(movie.id)}% ko‘rilgan` : "HD"
+      ].map(x => `<span class="tag">${x}</span>`).join("");
+    }
+
+    function renderFilters() {
+      const categories = ["Barchasi", ...new Set(movies.map(m => m.category))];
+      $("filters").innerHTML = categories.map(category => `
+        <button class="filter ${category === state.activeCategory ? "active" : ""}" data-category="${category}">${category}</button>
+      `).join("");
+    }
+
+    function filteredMovies() {
+      const q = state.query.trim().toLowerCase();
+      return movies.filter(movie => {
+        const inCategory = state.activeCategory === "Barchasi" || movie.category === state.activeCategory;
+        const inSearch = !q || [movie.title, movie.category, movie.year, movie.desc].join(" ").toLowerCase().includes(q);
+        return inCategory && inSearch;
+      });
+    }
+
+    function renderCatalog() {
+      const list = filteredMovies();
+      $("resultCount").textContent = `${list.length} ta kino`;
+      $("movieGrid").innerHTML = list.map(card).join("");
+      $("emptyState").style.display = list.length ? "none" : "block";
+      bindCards($("movieGrid"));
+    }
+
+    function renderRails() {
+      const trending = movies.filter(m => m.trending);
+      $("trendingRail").innerHTML = trending.map(card).join("");
+      bindCards($("trendingRail"));
+
+      const cont = movies.filter(m => percent(m.id) > 1).sort((a, b) => percent(b.id) - percent(a.id));
+      $("continueRail").innerHTML = cont.map(card).join("");
+      $("continueEmpty").style.display = cont.length ? "none" : "block";
+      bindCards($("continueRail"));
+
+      const favs = movies.filter(m => state.favorites.includes(m.id));
+      $("favoriteGrid").innerHTML = favs.map(card).join("");
+      $("favoriteEmpty").style.display = favs.length ? "none" : "block";
+      bindCards($("favoriteGrid"));
+    }
+
+    function bindCards(root) {
+      root.querySelectorAll("[data-id]").forEach(btn => {
+        btn.addEventListener("click", () => openMovie(movies.find(m => m.id === btn.dataset.id)));
+      });
+    }
+
+    function openMovie(movie) {
+      state.selected = movie;
+      $("movieModal").classList.add("open");
+      $("modalTitle").textContent = movie.title;
+      $("modalDesc").textContent = movie.desc;
+      $("modalMeta").innerHTML = [movie.rating + " ★", movie.year, movie.category, movie.duration, "HTML5"].map(x => `<span class="tag">${x}</span>`).join("");
+      $("favBtn").textContent = state.favorites.includes(movie.id) ? "♥ Saqlandi" : "♡ Saqlash";
+      video.src = movie.video;
+      video.volume = Number($("volume").value);
+      video.load();
+      const saved = state.positions[movie.id];
+      video.onloadedmetadata = () => {
+        if (saved && saved.time && saved.time < video.duration - 8) video.currentTime = saved.time;
+      };
+    }
+
+    function closeMovie() {
+      savePosition();
+      video.pause();
+      $("movieModal").classList.remove("open");
+      renderCatalog();
+      renderRails();
+    }
+
+    function toggleFavorite() {
+      const id = state.selected.id;
+      state.favorites = state.favorites.includes(id)
+        ? state.favorites.filter(x => x !== id)
+        : [...state.favorites, id];
+      saveJson("favorites", state.favorites);
+      $("favBtn").textContent = state.favorites.includes(id) ? "♥ Saqlandi" : "♡ Saqlash";
+      renderRails();
+    }
+
+    function savePosition() {
+      if (!state.selected || !video.duration || Number.isNaN(video.duration)) return;
+      state.positions[state.selected.id] = {
+        time: video.currentTime,
+        duration: video.duration,
+        updatedAt: Date.now()
+      };
+      saveJson("positions", state.positions);
+    }
+
+    function playSelected() {
+      if (!$("movieModal").classList.contains("open")) openMovie(state.selected);
+      video.play();
+    }
+
+    function updatePlayIcon() {
+      $("playPause").textContent = video.paused ? "▶" : "❚❚";
+    }
+
+    function initTelegramUser() {
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user) $("userLine").textContent = `${user.first_name || "Viewer"} uchun premium kino`;
+    }
+
+    $("searchInput").addEventListener("input", (event) => {
+      state.query = event.target.value;
+      renderCatalog();
+    });
+
+    $("filters").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-category]");
+      if (!btn) return;
+      state.activeCategory = btn.dataset.category;
+      renderFilters();
+      renderCatalog();
+    });
+
+    $("heroPlay").addEventListener("click", playSelected);
+    $("heroInfo").addEventListener("click", () => openMovie(state.selected));
+    $("modalPlay").addEventListener("click", () => video.paused ? video.play() : video.pause());
+    $("favBtn").addEventListener("click", toggleFavorite);
+    $("closeModal").addEventListener("click", closeMovie);
+
+    $("playPause").addEventListener("click", () => video.paused ? video.play() : video.pause());
+    video.addEventListener("play", updatePlayIcon);
+    video.addEventListener("pause", updatePlayIcon);
+    video.addEventListener("timeupdate", () => {
+      if (video.duration) $("progress").value = Math.round((video.currentTime / video.duration) * 1000);
+      savePosition();
+    });
+    $("progress").addEventListener("input", () => {
+      if (video.duration) video.currentTime = (Number($("progress").value) / 1000) * video.duration;
+    });
+    $("volume").addEventListener("input", () => video.volume = Number($("volume").value));
+    $("fullscreen").addEventListener("click", () => {
+      const target = document.querySelector(".player-wrap");
+      if (document.fullscreenElement) document.exitFullscreen();
+      else target.requestFullscreen && target.requestFullscreen();
+    });
+
+    $("movieModal").addEventListener("click", (event) => {
+      if (event.target.id === "movieModal") closeMovie();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelector(btn.dataset.jump).scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    $("themeBtn").addEventListener("click", () => {
+      if (tg) {
+        tg.HapticFeedback && tg.HapticFeedback.impactOccurred("medium");
+        tg.showAlert("KinoNova Telegram theme bilan avtomatik moslashadi.");
+      } else {
+        alert("Telegram ichida ochilganda theme va user data avtomatik ulanadi.");
+      }
+    });
+
+    window.addEventListener("beforeunload", savePosition);
+    setTimeout(() => $("loader").classList.add("hide"), 650);
+
+    initTelegramUser();
+    renderHero(movies[0]);
+    renderFilters();
+    renderCatalog();
+    renderRails();
+  </script>
+</body>
+</html>
